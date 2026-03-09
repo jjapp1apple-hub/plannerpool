@@ -1,10 +1,10 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import BrowseClient from "./BrowseClient";
 
 export default async function BrowsePage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
-  const { data: resources } = await supabase
+  const { data: resources, error: resourcesError } = await supabase
     .from("resources")
     .select(`
       id,
@@ -23,6 +23,10 @@ export default async function BrowsePage() {
     .from("subjects")
     .select("name, slug")
     .order("name");
+
+  if (resourcesError) {
+    console.error("Browse page error:", resourcesError);
+  }
 
   return <BrowseClient resources={resources ?? []} subjects={subjects ?? []} />;
 }
